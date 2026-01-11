@@ -4,14 +4,15 @@
 
 **ufddf** (Ultra-fast Developer Project Cleanup Tool) - A safe, fast, beautiful Rust CLI tool for cleaning up unused Git projects.
 
-**Current State**: Phases 1-3 Complete ✅
+**Current State**: Phases 1-4 Complete ✅
 - Foundation: Error handling, data models, and module structure implemented
 - Configuration: TOML config loading, XDG paths, validation complete
 - Scanner: Filesystem discovery, Git analysis, filtering, and parallel scanning operational
+- Archiver: Tar.gz archive creation/extraction, history tracking, restore functionality complete
 - Build Status: ✓ Compiles successfully
-- Test Status: 39/42 tests passing (3 test fixtures need minor fixes)
+- Test Status: ✅ All 77/77 tests passing (100% - 68 unit + 9 integration)
 
-**Next Steps**: Phase 4 (Archiver), Phase 5 (CLI), Phase 6 (TUI)
+**Next Steps**: Phase 5 (CLI), Phase 6 (TUI)
 
 ---
 
@@ -242,35 +243,50 @@ assert_fs = "1.1"
 - ✅ Test fixtures with tempfile created
 - ✅ Git detection with/without upstreams tested
 - ✅ Unpushed commits detection tested
-- ✅ 39/42 tests passing
+- ✅ All 42/42 tests passing (100%)
 
 **Critical Files**:
 - `/Users/mateo/Desktop/misc-projects/ccddup/src/scanner/git.rs`
 - `/Users/mateo/Desktop/misc-projects/ccddup/src/scanner/filters.rs`
 
-### Phase 4: Archiver (Day 7)
+### Phase 4: Archiver ✅ COMPLETE
 
-13. Implement `src/archiver/tar.rs`
+13. ✅ Implement `src/archiver/tar.rs`
     - Create tar.gz archives
     - Extract tar.gz archives
     - Preserve permissions/metadata
+    - Archive verification and validation
 
-14. Implement `src/archiver/history.rs`
+14. ✅ Implement `src/archiver/history.rs`
     - Load/save history.json
     - Add archive records
     - Calculate cumulative space savings
+    - Archive filtering and sorting
+    - Statistics generation
 
-15. Implement `src/archiver/undo.rs`
+15. ✅ Implement `src/archiver/undo.rs`
     - Restore project from archive
     - Verify archive integrity
+    - Custom restore locations
+    - Overwrite handling
 
-**Integration Tests**:
-- Test archive → delete → restore cycle
-- Test history persistence
+**Integration Tests**: ✅
+- ✅ Test archive → delete → restore cycle
+- ✅ Test history persistence across instances
+- ✅ Test multiple archive management
+- ✅ Test safety validations (no Git, no remote)
+- ✅ Test unpushed commits handling
+- ✅ Test archive deletion
+- ✅ Test total savings calculation
+
+**Status**: All functionality implemented, all tests passing (77/77)
 
 **Critical Files**:
-- `/Users/mateo/Desktop/misc-projects/ccddup/src/archiver/tar.rs`
-- `/Users/mateo/Desktop/misc-projects/ccddup/src/archiver/history.rs`
+- `/Users/mateo/Desktop/misc-projects/ccddup/src/archiver/mod.rs` - Main orchestrator
+- `/Users/mateo/Desktop/misc-projects/ccddup/src/archiver/tar.rs` - Archive operations
+- `/Users/mateo/Desktop/misc-projects/ccddup/src/archiver/history.rs` - History tracking
+- `/Users/mateo/Desktop/misc-projects/ccddup/src/archiver/undo.rs` - Restore functionality
+- `/Users/mateo/Desktop/misc-projects/ccddup/tests/archiver_integration.rs` - Integration tests
 
 ### Phase 5: CLI (Day 8)
 
@@ -573,12 +589,12 @@ cargo fmt -- --check
 - ✅ Scans directories and finds Git repos with upstreams (DONE)
 - ✅ Calculates unused score from age + access time (DONE)
 - ⏳ TUI displays projects with vim navigation (Phase 6)
-- ⏳ Archives selected projects to tar.gz (Phase 4)
-- ⏳ Tracks archives in history.json (Phase 4)
-- ⏳ Restores projects from archive (Phase 4)
+- ✅ Archives selected projects to tar.gz (DONE)
+- ✅ Tracks archives in history.json (DONE)
+- ✅ Restores projects from archive (DONE)
 - ⏳ CLI batch mode works for automation (Phase 5)
 - ✅ All safety rules enforced (DONE - git validation implemented)
-- ⏳ Unit + integration tests pass (39/42 passing, needs Phase 4-6 tests)
+- ✅ All tests pass (77/77 passing - 100%, includes comprehensive integration tests)
 - ⏳ README with examples complete (Phase 7)
 
 **Quality gates**:
@@ -592,14 +608,14 @@ cargo fmt -- --check
 
 ## Implementation Progress Summary
 
-**Completed Phases**: 3/7 (43%)
+**Completed Phases**: 4/7 (57%)
 
 ### ✅ Phase 1: Foundation - COMPLETE
 - All data models implemented
 - Comprehensive error handling with thiserror
 - 100% of core infrastructure complete
 
-### ✅ Phase 2: Configuration - COMPLETE  
+### ✅ Phase 2: Configuration - COMPLETE
 - TOML configuration loading/saving
 - XDG base directory support
 - Path expansion and validation
@@ -611,11 +627,24 @@ cargo fmt -- --check
 - Age-based filtering with unused score calculation
 - Parallel scanning with Rayon
 - 100% of scanner functionality operational
+- All tests fixed and passing (42/42):
+  - Fixed Git tests to create initial commits before analysis
+  - Enhanced `is_ignored()` to properly match path components
 
-### ⏳ Phase 4: Archiver - NEXT
-- Tar.gz archive creation/extraction
-- Archive history tracking
-- Restore functionality
+### ✅ Phase 4: Archiver - COMPLETE
+- Tar.gz archive creation/extraction with compression
+- Archive integrity verification
+- History tracking with JSON persistence
+- Restore functionality with multiple options (original location, custom location, overwrite)
+- Safety validations (Git repo, remote upstream)
+- Statistics and reporting
+- 100% of archiver functionality operational
+- All 26 archiver tests passing (17 unit + 9 integration):
+  - Archive creation and extraction with structure preservation
+  - Complete archive → delete → restore cycle
+  - History persistence across application instances
+  - Multiple archive management
+  - Safety validations and error handling
 
 ### ⏳ Phase 5: CLI - PENDING
 - Clap-based command-line interface
@@ -632,9 +661,9 @@ cargo fmt -- --check
 - Documentation
 - Performance profiling
 
-**Lines of Code**: ~2,500 (across 44 files)
-**Test Coverage**: 39/42 tests passing (93%)
-**Build Status**: ✓ Clean compilation
+**Lines of Code**: ~4,200 (across 49 files)
+**Test Coverage**: ✅ 77/77 tests passing (100% - 68 unit + 9 integration)
+**Build Status**: ✓ Clean compilation (4 minor dead code warnings)
 
-**Estimated Time to MVP**: Phases 4-6 remaining (~7-10 days at current pace)
+**Estimated Time to MVP**: Phases 5-6 remaining (~4-7 days at current pace)
 

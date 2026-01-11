@@ -50,15 +50,29 @@ pub fn is_ignored(path: &Path, ignore_patterns: &[String]) -> bool {
 
     for pattern_str in ignore_patterns {
         if let Ok(pattern) = Pattern::new(pattern_str) {
+            // Check if the full path matches
             if pattern.matches(path_str) {
                 return true;
             }
 
-            // Also check just the filename
-            if let Some(filename) = path.file_name().and_then(|n| n.to_str()) {
-                if pattern.matches(filename) {
-                    return true;
+            // Check if any component in the path matches
+            for component in path.components() {
+                if let Some(comp_str) = component.as_os_str().to_str() {
+                    if pattern.matches(comp_str) {
+                        return true;
+                    }
                 }
+            }
+
+            // Check if the pattern matches any ancestor path
+            let mut current = path;
+            while let Some(parent) = current.parent() {
+                if let Some(parent_str) = parent.to_str() {
+                    if pattern.matches(parent_str) {
+                        return true;
+                    }
+                }
+                current = parent;
             }
         }
     }

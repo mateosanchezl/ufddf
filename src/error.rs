@@ -11,12 +11,15 @@ pub enum UfddfError {
     #[error("Failed to read directory: {path}")]
     DirectoryRead { path: String, source: std::io::Error },
 
+    #[error("IO error at {path}: {source}")]
+    IoError { path: String, source: std::io::Error },
+
     // Git errors
     #[error("Git error: {0}")]
     Git(#[from] git2::Error),
 
-    #[error("Not a git repository: {0}")]
-    NotGitRepo(String),
+    #[error("Not a git repository: {path}")]
+    NotGitRepo { path: String },
 
     #[error("No upstream remote found for repository: {path}")]
     NoUpstream { path: String },
@@ -30,6 +33,9 @@ pub enum UfddfError {
     // Configuration errors
     #[error("Configuration error: {0}")]
     Config(String),
+
+    #[error("Configuration error: {message}")]
+    ConfigError { message: String },
 
     #[error("Failed to parse config file: {0}")]
     ConfigParse(#[from] toml::de::Error),
@@ -47,8 +53,11 @@ pub enum UfddfError {
     #[error("Archive error: {0}")]
     Archive(String),
 
-    #[error("Archive not found: {0}")]
-    ArchiveNotFound(String),
+    #[error("Archive error: {message}")]
+    ArchiveError { message: String },
+
+    #[error("Archive not found: {id}")]
+    ArchiveNotFound { id: uuid::Uuid },
 
     #[error("Failed to create archive: {0}")]
     ArchiveCreate(String),

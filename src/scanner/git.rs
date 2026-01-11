@@ -153,9 +153,9 @@ pub fn get_last_commit_time(repo_path: &Path) -> Result<Option<SystemTime>> {
 pub fn validate_safe_to_archive(project: &Project) -> Result<()> {
     // Must have .git directory
     if !project.path.join(".git").exists() {
-        return Err(UfddfError::NotGitRepo(
-            project.path.display().to_string(),
-        ));
+        return Err(UfddfError::NotGitRepo {
+            path: project.path.display().to_string(),
+        });
     }
 
     // Must have remote upstream
@@ -227,6 +227,7 @@ mod tests {
     #[test]
     fn test_analyze_git_repo_no_remote() {
         let (_dir, repo) = create_test_repo();
+        create_commit(&repo);
         let git_info = analyze_git_repo(repo.path().parent().unwrap()).unwrap();
 
         assert!(!git_info.has_remote);
@@ -267,6 +268,7 @@ mod tests {
     #[test]
     fn test_validate_safe_to_archive_no_remote() {
         let (_dir, repo) = create_test_repo();
+        create_commit(&repo);
         let mut project = Project::new(repo.path().parent().unwrap().to_path_buf());
         project.git_info = analyze_git_repo(&project.path).unwrap();
 
