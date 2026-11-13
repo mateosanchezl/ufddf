@@ -13,6 +13,10 @@ three-lane fantasy battleground. Everything is generated in code: no models or t
 
 ## Run it
 
+**Easiest:** open `rift-walker-standalone.html` (double-click it). It's one self-contained file with three.js built in, so it needs no server and no internet. To rebuild it after editing the code, run `python3 build-standalone.py`.
+
+**From source:**
+
 Browsers block ES modules on `file://` pages, so serve the folder over HTTP:
 
 ```bash
